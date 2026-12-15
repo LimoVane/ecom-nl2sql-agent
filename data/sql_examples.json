@@ -1,0 +1,114 @@
+[
+    {
+        "id": "ex_001",
+        "question": "统计各大区的销售总额和订单总数量，按销售额从高到低排序",
+        "sql": "SELECT r.region_name, SUM(o.order_amount) AS gmv, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.region_name ORDER BY gmv DESC LIMIT 100",
+        "category": "join_aggregation",
+        "verified": true
+    },
+    {
+        "id": "ex_002",
+        "question": "统计华北地区黄金会员的订单总金额和平均客单价",
+        "sql": "SELECT SUM(o.order_amount) AS gmv, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华北' AND c.member_level = '黄金会员'",
+        "category": "multi_join_filter",
+        "verified": true
+    },
+    {
+        "id": "ex_003",
+        "question": "对比不同会员等级的订单量、GMV 和 AOV",
+        "sql": "SELECT c.member_level, COUNT(*) AS order_count, SUM(o.order_amount) AS gmv, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.member_level ORDER BY gmv DESC",
+        "category": "metric_comparison",
+        "verified": true
+    },
+    {
+        "id": "ex_004",
+        "question": "查询销量排名前 5 的省份有哪些",
+        "sql": "SELECT r.province, SUM(o.order_quantity) AS total_quantity, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.province ORDER BY total_quantity DESC LIMIT 5",
+        "category": "top_n",
+        "verified": true
+    },
+    {
+        "id": "ex_005",
+        "question": "统计男性客户在各大区的销售额及占男性客户总销售额的比例",
+        "sql": "SELECT r.region_name, SUM(o.order_amount) AS region_gmv, ROUND(SUM(o.order_amount) * 100.0 / NULLIF(SUM(SUM(o.order_amount)) OVER (), 0), 2) AS gmv_pct FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE c.gender = '男' GROUP BY r.region_name ORDER BY region_gmv DESC",
+        "category": "window_ratio",
+        "verified": true
+    },
+    {
+        "id": "ex_006",
+        "question": "统计累计下单次数不少于 2 次的客户数量",
+        "sql": "SELECT COUNT(*) AS repeat_customer_count FROM (SELECT customer_id FROM fact_order GROUP BY customer_id HAVING COUNT(*) >= 2) t",
+        "category": "having_subquery",
+        "verified": true
+    },
+    {
+        "id": "ex_007",
+        "question": "统计 2025 年第一季度各大区的 GMV 并按从高到低排序",
+        "sql": "SELECT r.region_name, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY r.region_name ORDER BY gmv DESC",
+        "category": "time_quarter",
+        "verified": true
+    },
+    {
+        "id": "ex_008",
+        "question": "查看 2025 年每个月的 GMV 和订单量变化趋势",
+        "sql": "SELECT d.month, SUM(o.order_amount) AS gmv, COUNT(*) AS order_count FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month ORDER BY d.month ASC",
+        "category": "time_trend",
+        "verified": true
+    },
+    {
+        "id": "ex_009",
+        "question": "统计销售额排名前 5 的商品品类及其平均客单价",
+        "sql": "SELECT p.category, SUM(o.order_amount) AS gmv, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category ORDER BY gmv DESC LIMIT 5",
+        "category": "product_top_n",
+        "verified": true
+    },
+    {
+        "id": "ex_010",
+        "question": "统计华南地区各商品品牌的销售额和销量，按销售额降序排列",
+        "sql": "SELECT p.brand, SUM(o.order_amount) AS gmv, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id WHERE r.region_name = '华南' GROUP BY p.brand ORDER BY gmv DESC LIMIT 20",
+        "category": "multi_dim_product",
+        "verified": true
+    },
+    {
+        "id": "ex_011",
+        "question": "统计 2025 年 3 月各商品品类的销量、销售额及销售额占比",
+        "sql": "SELECT p.category, SUM(o.order_quantity) AS total_quantity, SUM(o.order_amount) AS gmv, ROUND(SUM(o.order_amount) * 100.0 / NULLIF(SUM(SUM(o.order_amount)) OVER (), 0), 2) AS gmv_pct FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 3 GROUP BY p.category ORDER BY gmv DESC",
+        "category": "month_category_ratio",
+        "verified": true
+    },
+    {
+        "id": "ex_012",
+        "question": "对比 2025 年 2 月和 3 月各大区的销售额变化",
+        "sql": "SELECT r.region_name, SUM(CASE WHEN d.month = 2 THEN o.order_amount ELSE 0 END) AS feb_gmv, SUM(CASE WHEN d.month = 3 THEN o.order_amount ELSE 0 END) AS mar_gmv, SUM(CASE WHEN d.month = 3 THEN o.order_amount ELSE 0 END) - SUM(CASE WHEN d.month = 2 THEN o.order_amount ELSE 0 END) AS gmv_diff FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month IN (2, 3) GROUP BY r.region_name ORDER BY mar_gmv DESC",
+        "category": "conditional_comparison",
+        "verified": true
+    },
+    {
+        "id": "ex_013",
+        "question": "计算 2025 年每个月的销售额及月度环比增长率",
+        "sql": "WITH monthly_gmv AS (SELECT d.month, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month) SELECT month, gmv, LAG(gmv) OVER (ORDER BY month) AS prev_month_gmv, ROUND((gmv - LAG(gmv) OVER (ORDER BY month)) * 100.0 / NULLIF(LAG(gmv) OVER (ORDER BY month), 0), 2) AS mom_growth_pct FROM monthly_gmv ORDER BY month ASC",
+        "category": "cte_mom_growth",
+        "verified": true
+    },
+    {
+        "id": "ex_014",
+        "question": "找出每个商品品类下销售额最高的商品",
+        "sql": "WITH product_sales AS (SELECT p.category, p.product_name, SUM(o.order_amount) AS gmv, ROW_NUMBER() OVER (PARTITION BY p.category ORDER BY SUM(o.order_amount) DESC) AS rn FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category, p.product_id, p.product_name) SELECT category, product_name, gmv FROM product_sales WHERE rn = 1 ORDER BY gmv DESC",
+        "category": "group_top_one",
+        "verified": true
+    },
+    {
+        "id": "ex_015",
+        "question": "筛选出平均客单价高于全平台整体平均客单价的商品品牌",
+        "sql": "SELECT p.brand, AVG(o.order_amount) AS brand_aov, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.brand HAVING AVG(o.order_amount) > (SELECT AVG(order_amount) FROM fact_order) ORDER BY brand_aov DESC",
+        "category": "having_scalar_subquery",
+        "verified": true
+    },
+    {
+        "id": "ex_016",
+        "question": "按性别和会员等级统计购买客户数、订单总数和总购买件数",
+        "sql": "SELECT c.gender, c.member_level, COUNT(DISTINCT o.customer_id) AS customer_count, COUNT(*) AS order_count, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.gender, c.member_level ORDER BY customer_count DESC",
+        "category": "multi_dim_distinct",
+        "verified": true
+    }
+]

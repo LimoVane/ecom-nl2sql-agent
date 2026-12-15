@@ -23,6 +23,7 @@ from app.agent.nodes.merge_retrieved_info import merge_retrieved_info
 from app.agent.nodes.recall_column import recall_column
 from app.agent.nodes.recall_metric import recall_metric
 from app.agent.nodes.recall_value import recall_value
+from app.agent.nodes.recall_sql_examples import recall_sql_examples
 from app.agent.nodes.run_sql import run_sql
 from app.agent.nodes.validate_sql import validate_sql
 from app.agent.state import DataAgentState
@@ -47,6 +48,7 @@ graph_builder.add_node("extract_keywords", extract_keywords)
 graph_builder.add_node("recall_column", recall_column)
 graph_builder.add_node("recall_value", recall_value)
 graph_builder.add_node("recall_metric", recall_metric)
+graph_builder.add_node("recall_sql_examples", recall_sql_examples)
 graph_builder.add_node("merge_retrieved_info", merge_retrieved_info)
 graph_builder.add_node("filter_metric", filter_metric)
 graph_builder.add_node("filter_table", filter_table)
@@ -58,16 +60,20 @@ graph_builder.add_node("run_sql", run_sql)
 
 # 从用户问题开始，先抽取关键词作为后续检索的基础
 graph_builder.add_edge(START, "extract_keywords")
+# 加入召回 SQL 示例
 
 # 关键词抽取后并行进入三类召回，分别面向字段 字段值和业务指标
 graph_builder.add_edge("extract_keywords", "recall_column")
 graph_builder.add_edge("extract_keywords", "recall_value")
 graph_builder.add_edge("extract_keywords", "recall_metric")
+graph_builder.add_edge("extract_keywords", "recall_sql_examples")
 
 # 三路召回都完成后，再进入统一的信息合并节点
+# 现在是四路召回
 graph_builder.add_edge("recall_column", "merge_retrieved_info")
 graph_builder.add_edge("recall_value", "merge_retrieved_info")
 graph_builder.add_edge("recall_metric", "merge_retrieved_info")
+graph_builder.add_edge("recall_sql_examples", "merge_retrieved_info")
 
 # 合并后的候选信息继续拆成表过滤和指标过滤两条线
 graph_builder.add_edge("merge_retrieved_info", "filter_table")

@@ -30,8 +30,18 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
         metric_infos = state["metric_infos"]
         date_info = state["date_info"]
         db_info = state["db_info"]
+        retrieved_sql_examples = state.get("retrieved_sql_examples", [])
         query = state["query"]
 
+        examples_data = [
+            ex.model_dump(include={"question", "sql"})
+            for ex in retrieved_sql_examples
+        ]
+        sql_examples_str = (
+            yaml.dump(examples_data, allow_unicode=True, sort_keys=False)
+            if examples_data
+            else "暂无高相似度参考示例"
+        )
         prompt = PromptTemplate(
             template=load_prompt("generate_sql"),
             input_variables=[
@@ -39,6 +49,7 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
                 "metric_infos",
                 "date_info",
                 "db_info",
+                "retrieved_sql_examples",
                 "query",
             ],
         )
@@ -57,6 +68,7 @@ async def generate_sql(state: DataAgentState, runtime: Runtime[DataAgentContext]
                 ),
                 "date_info": yaml.dump(date_info, allow_unicode=True, sort_keys=False),
                 "db_info": yaml.dump(db_info, allow_unicode=True, sort_keys=False),
+                "retrieved_sql_examples": sql_examples_str,
                 "query": query,
             }
         )
