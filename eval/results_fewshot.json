@@ -1,0 +1,1034 @@
+{
+  "summary": {
+    "mode": "fewshot",
+    "total_questions": 45,
+    "valid_sql_rate": "37/39 (94.9%)",
+    "execution_accuracy": "20/39 (51.3%)",
+    "avg_latency_sec": 6.81
+  },
+  "details": [
+    {
+      "id": "eval_001",
+      "level": "L1_basic",
+      "question": "统计 2025 年 1 月的订单总数和商品总销量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.53,
+      "recalled_examples": [
+        "ex_008",
+        "ex_011",
+        "ex_013",
+        "ex_007"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT d.month, COUNT(*) AS order_count, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 1 GROUP BY d.month ORDER BY d.month ASC",
+      "ground_truth_sql": "SELECT COUNT(*) AS order_count, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 1",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 1 行"
+    },
+    {
+      "id": "eval_002",
+      "level": "L1_basic",
+      "question": "按客户性别统计销售总额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 4.64,
+      "recalled_examples": [
+        "ex_005",
+        "ex_016",
+        "ex_006",
+        "ex_001"
+      ],
+      "tables_kept": [
+        "dim_customer",
+        "fact_order"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT c.gender, SUM(f.order_amount) AS gmv FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id GROUP BY c.gender ORDER BY gmv DESC",
+      "ground_truth_sql": "SELECT c.gender, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.gender",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_003",
+      "level": "L1_basic",
+      "question": "统计 2025 年第一季度全平台的订单总量、总销量和总销售额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.36,
+      "recalled_examples": [
+        "ex_007",
+        "ex_011",
+        "ex_008",
+        "ex_001"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT SUM(o.order_quantity) AS total_quantity, SUM(o.order_amount) AS total_sales FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.quarter = 'Q1' AND d.year = 2025 GROUP BY d.quarter, d.year",
+      "ground_truth_sql": "SELECT COUNT(*) AS order_count, SUM(o.order_quantity) AS total_quantity, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1'",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 1 行"
+    },
+    {
+      "id": "eval_004",
+      "level": "L1_basic",
+      "question": "统计全平台所有订单的平均客单价以及单笔最高和最低订单金额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 5.16,
+      "recalled_examples": [
+        "ex_015",
+        "ex_001",
+        "ex_016",
+        "ex_009"
+      ],
+      "tables_kept": [
+        "fact_order"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT AVG(order_amount) AS average_order_value, MAX(order_amount) AS max_order_amount, MIN(order_amount) AS min_order_amount FROM fact_order",
+      "ground_truth_sql": "SELECT AVG(order_amount) AS aov, MAX(order_amount) AS max_amount, MIN(order_amount) AS min_amount FROM fact_order",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_005",
+      "level": "L1_basic",
+      "question": "统计客户表中各个会员等级的客户人数",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 4.59,
+      "recalled_examples": [
+        "ex_016",
+        "ex_006",
+        "ex_005",
+        "ex_003"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT c.member_level, COUNT(DISTINCT c.customer_id) AS customer_count FROM dim_customer c GROUP BY c.member_level ORDER BY customer_count DESC",
+      "ground_truth_sql": "SELECT member_level, COUNT(*) AS customer_count FROM dim_customer GROUP BY member_level",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_006",
+      "level": "L1_basic",
+      "question": "统计商品表中各个商品品类分别包含多少个商品",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 4.46,
+      "recalled_examples": [
+        "ex_009",
+        "ex_017",
+        "ex_011",
+        "ex_016"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_product"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.category, COUNT(DISTINCT p.product_id) AS product_count FROM dim_product p GROUP BY p.category ORDER BY product_count DESC",
+      "ground_truth_sql": "SELECT category, COUNT(*) AS product_count FROM dim_product GROUP BY category",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_007",
+      "level": "L1_basic",
+      "question": "统计各个商品品类的订单总数和平均客单价，按客单价从高到低排序",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.18,
+      "recalled_examples": [
+        "ex_001",
+        "ex_009",
+        "ex_015",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_product"
+      ],
+      "metrics_kept": [
+        "GMV",
+        "AOV"
+      ],
+      "pred_sql": "SELECT p.category, COUNT(DISTINCT o.product_id) AS order_count, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category ORDER BY aov DESC",
+      "ground_truth_sql": "SELECT p.category, COUNT(*) AS order_count, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category ORDER BY aov DESC",
+      "fail_reason": "结果不一致: 预期 6 行, 实际 6 行"
+    },
+    {
+      "id": "eval_008",
+      "level": "L1_basic",
+      "question": "统计全平台不同商品品牌的销售总额，按销售额降序排列",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 5.94,
+      "recalled_examples": [
+        "ex_010",
+        "ex_001",
+        "ex_015",
+        "ex_016"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_product"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT p.brand, SUM(f.order_amount) AS gmv FROM fact_order f JOIN dim_product p ON f.product_id = p.product_id GROUP BY p.brand ORDER BY gmv DESC",
+      "ground_truth_sql": "SELECT p.brand, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.brand ORDER BY gmv DESC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_009",
+      "level": "L1_basic",
+      "question": "统计 2025 年每个月的平均客单价变化情况，按月份升序排列",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 5.81,
+      "recalled_examples": [
+        "ex_008",
+        "ex_013",
+        "ex_007",
+        "ex_018"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order"
+      ],
+      "metrics_kept": [
+        "AOV"
+      ],
+      "pred_sql": "SELECT d.month, ROUND(AVG(o.order_amount / o.order_quantity), 2) AS aov FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month ORDER BY d.month ASC",
+      "ground_truth_sql": "SELECT d.month, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month ORDER BY d.month ASC",
+      "fail_reason": "结果不一致: 预期 3 行, 实际 3 行"
+    },
+    {
+      "id": "eval_010",
+      "level": "L1_basic",
+      "question": "统计 2025 年 2 月单笔购买件数大于等于 5 件的订单数量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.29,
+      "recalled_examples": [
+        "ex_011",
+        "ex_006",
+        "ex_012",
+        "ex_016"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT COUNT(*) AS order_count FROM fact_order WHERE date_id >= 20250201 AND date_id < 20250301 AND order_quantity >= 5",
+      "ground_truth_sql": "SELECT COUNT(*) AS bulk_order_count FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 2 AND o.order_quantity >= 5",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_011",
+      "level": "L2_join_value",
+      "question": "查询华东地区白银会员的 GMV 和订单总量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.13,
+      "recalled_examples": [
+        "ex_002",
+        "ex_003",
+        "ex_008"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_region",
+        "dim_customer"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT SUM(o.order_amount) AS gmv, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华东' AND c.member_level = '白银'",
+      "ground_truth_sql": "SELECT SUM(o.order_amount) AS gmv, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华东' AND c.member_level = '白银'",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_012",
+      "level": "L2_join_value",
+      "question": "统计广东省女性客户的平均客单价",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 5.73,
+      "recalled_examples": [
+        "ex_018",
+        "ex_009",
+        "ex_016",
+        "ex_005"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_customer",
+        "dim_region"
+      ],
+      "metrics_kept": [
+        "AOV"
+      ],
+      "pred_sql": "SELECT AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.province = '广东省' AND c.gender = '女'",
+      "ground_truth_sql": "SELECT AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.province = '广东省' AND c.gender = '女'",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_013",
+      "level": "L2_join_value",
+      "question": "查看 2025 年 2 月各商品品牌的销量，按销量从高到低排序",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 5.87,
+      "recalled_examples": [
+        "ex_011",
+        "ex_012",
+        "ex_017",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_product"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.brand, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 2 GROUP BY p.brand ORDER BY total_quantity DESC",
+      "ground_truth_sql": "SELECT p.brand, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 2 GROUP BY p.brand ORDER BY total_quantity DESC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_014",
+      "level": "L2_join_value",
+      "question": "统计西南地区铂金会员在 2025 年第一季度的消费总金额和购买总件数",
+      "expect_reject": false,
+      "sql_valid": false,
+      "ex_match": false,
+      "latency_sec": 11.35,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "SELECT SUM(o.order_amount) AS gmv, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_date d ON o.date_id = d.date_id WHERE r.region_name = '西南' AND c.member_level = '铂金' AND d.year = 2025 AND d.quarter = 'Q1'",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(o.order_quantity) AS 购买总件数 FROM fact_order o JOIN dim_region r ON o.r' at line 1\")\n[SQL: SELECT r.region_name, SUM(o.order_amount) AS 消费总金额，SUM(o.order_quantity) AS 购买总件数 FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_date d ON o.date_id = d.date_id WHERE r.region_name = '西南' AND c.member_level = '铂金' AND d.year = 2025 AND d.quarter = 'Q1' GROUP BY r.region_name]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "id": "eval_015",
+      "level": "L2_join_value",
+      "question": "查询浙江省 2025 年 3 月各商品品类的销售总额，按销售额从高到低排序",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.91,
+      "recalled_examples": [
+        "ex_011",
+        "ex_017",
+        "ex_010",
+        "ex_014"
+      ],
+      "tables_kept": [
+        "dim_region",
+        "fact_order",
+        "dim_product",
+        "dim_date"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT p.category, SUM(f.order_amount) AS gmv FROM fact_order f JOIN dim_region r ON f.region_id = r.region_id JOIN dim_product p ON f.product_id = p.product_id JOIN dim_date d ON f.date_id = d.date_id WHERE r.province = '浙江省' AND d.year = 2025 AND d.month = 3 GROUP BY p.category ORDER BY gmv DESC",
+      "ground_truth_sql": "SELECT p.category, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE r.province = '浙江省' AND d.year = 2025 AND d.month = 3 GROUP BY p.category ORDER BY gmv DESC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_016",
+      "level": "L2_join_value",
+      "question": "统计华中地区不同性别客户的订单总数和 GMV",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 7.06,
+      "recalled_examples": [
+        "ex_005",
+        "ex_016",
+        "ex_018",
+        "ex_002"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_region",
+        "dim_customer"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT r.region_name, c.gender, COUNT(*) AS order_count, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华中' GROUP BY r.region_name, c.gender ORDER BY order_count DESC",
+      "ground_truth_sql": "SELECT c.gender, COUNT(*) AS order_count, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华中' GROUP BY c.gender",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 1 行"
+    },
+    {
+      "id": "eval_017",
+      "level": "L2_join_value",
+      "question": "查询上海市销量排名前 5 的商品名称及对应销量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.43,
+      "recalled_examples": [
+        "ex_017",
+        "ex_009",
+        "ex_004",
+        "ex_014"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_product",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.province, p.product_name, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_region r ON o.region_id = r.region_id WHERE r.province = '上海市' GROUP BY r.province, p.product_name, p.product_id ORDER BY total_quantity DESC LIMIT 5",
+      "ground_truth_sql": "SELECT p.product_name, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id WHERE r.province = '上海市' GROUP BY p.product_id, p.product_name ORDER BY total_quantity DESC LIMIT 5",
+      "fail_reason": "结果不一致: 预期 5 行, 实际 5 行"
+    },
+    {
+      "id": "eval_018",
+      "level": "L2_join_value",
+      "question": "统计青铜会员在 2025 年 1 月购买过的不同商品品牌数量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 7.69,
+      "recalled_examples": [
+        "ex_011",
+        "ex_016"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date",
+        "dim_product",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT d.brand, COUNT(DISTINCT o.product_id) AS brand_count FROM fact_order o JOIN dim_product d ON o.product_id = d.product_id JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_date dd ON o.date_id = dd.date_id WHERE c.member_level = '青铜' AND dd.year = 2025 AND dd.month = 1 GROUP BY d.brand ORDER BY brand_count DESC",
+      "ground_truth_sql": "SELECT COUNT(DISTINCT p.brand) AS brand_count FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE c.member_level = '青铜' AND d.year = 2025 AND d.month = 1",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 6 行"
+    },
+    {
+      "id": "eval_019",
+      "level": "L2_join_value",
+      "question": "查询湖北省各商品品牌的平均客单价，按客单价降序排列",
+      "expect_reject": false,
+      "sql_valid": false,
+      "ex_match": false,
+      "latency_sec": 8.42,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "SELECT p.brand, AVG(o.order_amount) AS aov FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id WHERE r.province = '湖北省' GROUP BY p.brand ORDER BY aov DESC",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.OperationalError) (1054, \"Unknown column 'o.province' in 'on clause'\")\n[SQL: SELECT p.brand, AVG(o.order_amount) AS aov\nFROM fact_order o\nJOIN dim_product p ON o.product_id = p.product_id\nJOIN dim_region r ON o.province = r.province\nWHERE r.province = '湖北省'\nGROUP BY p.brand\nORDER BY aov DESC]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+    },
+    {
+      "id": "eval_020",
+      "level": "L2_join_value",
+      "question": "统计华北地区男性黄金会员的订单总金额和下单总次数",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.89,
+      "recalled_examples": [
+        "ex_002",
+        "ex_005",
+        "ex_016",
+        "ex_006"
+      ],
+      "tables_kept": [
+        "dim_customer",
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT SUM(o.order_amount) AS order_total_amount, COUNT(*) AS order_total_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华北' AND c.gender = '男' AND c.member_level = '黄金'",
+      "ground_truth_sql": "SELECT SUM(o.order_amount) AS gmv, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.region_name = '华北' AND c.gender = '男' AND c.member_level = '黄金'",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_021",
+      "level": "L2_join_value",
+      "question": "查看 2025 年 1 月销售额最高的 3 个省份及其销售额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.05,
+      "recalled_examples": [
+        "ex_012",
+        "ex_011",
+        "ex_007",
+        "ex_008"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.province, SUM(o.order_amount) AS 销售额 FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 1 GROUP BY r.province ORDER BY 销售额 DESC LIMIT 3",
+      "ground_truth_sql": "SELECT r.province, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 1 GROUP BY r.province ORDER BY gmv DESC LIMIT 3",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_022",
+      "level": "L2_join_value",
+      "question": "统计四川省不同会员等级的购买总件数，按总件数从高到低排序",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 9.12,
+      "recalled_examples": [
+        "ex_016",
+        "ex_001",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "dim_region",
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT d.province, c.member_level, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region d ON o.region_id = d.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE d.province = '四川省' GROUP BY d.province, c.member_level ORDER BY total_quantity DESC",
+      "ground_truth_sql": "SELECT c.member_level, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE r.province = '四川省' GROUP BY c.member_level ORDER BY total_quantity DESC",
+      "fail_reason": "结果不一致: 预期 2 行, 实际 2 行"
+    },
+    {
+      "id": "eval_023",
+      "level": "L2_join_value",
+      "question": "统计华南地区 2025 年每个月的销售额趋势，按月份升序排列",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.69,
+      "recalled_examples": [
+        "ex_010",
+        "ex_013",
+        "ex_008",
+        "ex_001"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT d.month, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id JOIN dim_region r ON o.region_id = r.region_id WHERE d.year = 2025 AND r.region_name = '华南' GROUP BY d.month ORDER BY d.month ASC",
+      "ground_truth_sql": "SELECT d.month, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE r.region_name = '华南' AND d.year = 2025 GROUP BY d.month ORDER BY d.month ASC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_024",
+      "level": "L2_join_value",
+      "question": "查询消费总金额排名前 5 的客户姓名及其所属会员等级和消费总额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 8.24,
+      "recalled_examples": [
+        "ex_016",
+        "ex_017",
+        "ex_009",
+        "ex_004"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT c.customer_name, c.member_level, SUM(f.order_amount) AS 消费总额 FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id GROUP BY c.customer_name, c.member_level ORDER BY 消费总额 DESC LIMIT 5",
+      "ground_truth_sql": "SELECT c.customer_name, c.member_level, SUM(o.order_amount) AS total_spent FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.customer_id, c.customer_name, c.member_level ORDER BY total_spent DESC LIMIT 5",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_025",
+      "level": "L3_complex",
+      "question": "对比 2025 年 1 月和 2 月各会员等级的销售额（分别列出 1 月和 2 月销售额）",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 6.96,
+      "recalled_examples": [
+        "ex_012",
+        "ex_011",
+        "ex_013",
+        "ex_007"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT c.member_level, SUM(CASE WHEN d.month = 1 THEN o.order_amount ELSE 0 END) AS jan_gmv, SUM(CASE WHEN d.month = 2 THEN o.order_amount ELSE 0 END) AS feb_gmv FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id JOIN dim_customer c ON o.customer_id = c.customer_id WHERE d.year = 2025 AND d.month IN (1, 2) GROUP BY c.member_level ORDER BY c.member_level",
+      "ground_truth_sql": "SELECT c.member_level, SUM(CASE WHEN d.month = 1 THEN o.order_amount ELSE 0 END) AS jan_gmv, SUM(CASE WHEN d.month = 2 THEN o.order_amount ELSE 0 END) AS feb_gmv FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month IN (1, 2) GROUP BY c.member_level",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_026",
+      "level": "L3_complex",
+      "question": "查询每个大区销量排名前 2 的省份",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 5.45,
+      "recalled_examples": [
+        "ex_004",
+        "ex_017",
+        "ex_001",
+        "ex_012"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.province, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.province ORDER BY total_quantity DESC LIMIT 2",
+      "ground_truth_sql": "WITH province_sales AS (SELECT r.region_name, r.province, SUM(o.order_quantity) AS total_quantity, ROW_NUMBER() OVER (PARTITION BY r.region_name ORDER BY SUM(o.order_quantity) DESC) AS rn FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.region_name, r.province) SELECT region_name, province, total_quantity FROM province_sales WHERE rn <= 2 ORDER BY region_name, total_quantity DESC",
+      "fail_reason": "结果不一致: 预期 6 行, 实际 2 行"
+    },
+    {
+      "id": "eval_027",
+      "level": "L3_complex",
+      "question": "统计 2025 年第一季度累计消费金额超过 10000 元的客户数量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.24,
+      "recalled_examples": [
+        "ex_006",
+        "ex_007",
+        "ex_011",
+        "ex_016"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT COUNT(*) AS high_value_customer_count FROM (SELECT customer_id FROM fact_order JOIN dim_date d ON fact_order.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY customer_id HAVING SUM(order_amount) > 10000) t",
+      "ground_truth_sql": "SELECT COUNT(*) AS high_value_customers FROM (SELECT o.customer_id FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY o.customer_id HAVING SUM(o.order_amount) > 10000) t",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_028",
+      "level": "L3_complex",
+      "question": "统计北京市各商品品类的销售额以及占北京市总销售额的百分比",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.66,
+      "recalled_examples": [
+        "ex_011",
+        "ex_009",
+        "ex_005",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_product",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.category, SUM(o.order_amount) AS gmv, ROUND(SUM(o.order_amount) * 100.0 / NULLIF(SUM(SUM(o.order_amount)) OVER (), 0), 2) AS gmv_pct FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE r.province = '北京市' GROUP BY p.category ORDER BY gmv DESC",
+      "ground_truth_sql": "SELECT p.category, SUM(o.order_amount) AS category_gmv, ROUND(SUM(o.order_amount) * 100.0 / NULLIF(SUM(SUM(o.order_amount)) OVER (), 0), 2) AS gmv_pct FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id WHERE r.province = '北京市' GROUP BY p.category ORDER BY category_gmv DESC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_029",
+      "level": "L3_complex",
+      "question": "统计每个大区销售额最高的商品品牌",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.16,
+      "recalled_examples": [
+        "ex_014",
+        "ex_001",
+        "ex_009",
+        "ex_017"
+      ],
+      "tables_kept": [
+        "dim_product",
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.brand, r.region_name, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_region r ON o.region_id = r.region_id GROUP BY p.brand, r.region_name ORDER BY gmv DESC LIMIT 1",
+      "ground_truth_sql": "WITH region_brand_sales AS (SELECT r.region_name, p.brand, SUM(o.order_amount) AS gmv, ROW_NUMBER() OVER (PARTITION BY r.region_name ORDER BY SUM(o.order_amount) DESC) AS rn FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_product p ON o.product_id = p.product_id GROUP BY r.region_name, p.brand) SELECT region_name, brand, gmv FROM region_brand_sales WHERE rn = 1 ORDER BY gmv DESC",
+      "fail_reason": "结果不一致: 预期 5 行, 实际 1 行"
+    },
+    {
+      "id": "eval_030",
+      "level": "L3_complex",
+      "question": "计算 2025 年各月总销量的月度环比增长率，按月份升序排列",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.33,
+      "recalled_examples": [
+        "ex_013",
+        "ex_008",
+        "ex_012",
+        "ex_007"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "WITH monthly_sales AS (SELECT d.month, SUM(o.order_quantity) AS total_sales FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month) SELECT month, total_sales, LAG(total_sales) OVER (ORDER BY month) AS prev_month_sales, ROUND((total_sales - LAG(total_sales) OVER (ORDER BY month)) * 100.0 / NULLIF(LAG(total_sales) OVER (ORDER BY month), 0), 2) AS mom_growth_rate FROM monthly_sales ORDER BY month ASC",
+      "ground_truth_sql": "WITH monthly_qty AS (SELECT d.month, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 GROUP BY d.month) SELECT month, total_quantity, LAG(total_quantity) OVER (ORDER BY month) AS prev_month_quantity, ROUND((total_quantity - LAG(total_quantity) OVER (ORDER BY month)) * 100.0 / NULLIF(LAG(total_quantity) OVER (ORDER BY month), 0), 2) AS mom_growth_pct FROM monthly_qty ORDER BY month ASC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_031",
+      "level": "L3_complex",
+      "question": "对比各商品品类下男性客户和女性客户的销售额（分别列出男性和女性销售额）",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.95,
+      "recalled_examples": [
+        "ex_005",
+        "ex_016",
+        "ex_014",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_customer",
+        "dim_product"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.category, SUM(CASE WHEN c.gender = '男' THEN o.order_amount ELSE 0 END) AS male_sales, SUM(CASE WHEN c.gender = '女' THEN o.order_amount ELSE 0 END) AS female_sales FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category ORDER BY p.category",
+      "ground_truth_sql": "SELECT p.category, SUM(CASE WHEN c.gender = '男' THEN o.order_amount ELSE 0 END) AS male_gmv, SUM(CASE WHEN c.gender = '女' THEN o.order_amount ELSE 0 END) AS female_gmv FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY p.category",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_032",
+      "level": "L3_complex",
+      "question": "筛选出总销售额高于各大区平均大区销售额的大区名称及销售额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": true,
+      "latency_sec": 7.96,
+      "recalled_examples": [
+        "ex_001",
+        "ex_005",
+        "ex_007",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.region_name, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.region_name HAVING SUM(o.order_amount) > (SELECT AVG(region_gmv) FROM (SELECT SUM(order_amount) AS region_gmv FROM fact_order GROUP BY region_id) AS sub) ORDER BY gmv DESC",
+      "ground_truth_sql": "SELECT r.region_name, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.region_name HAVING SUM(o.order_amount) > (SELECT AVG(region_gmv) FROM (SELECT SUM(o2.order_amount) AS region_gmv FROM fact_order o2 JOIN dim_region r2 ON o2.region_id = r2.region_id GROUP BY r2.region_name) t) ORDER BY gmv DESC",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_033",
+      "level": "L3_complex",
+      "question": "统计 2025 年 1 月和 3 月均有下单记录的客户数量",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 7.76,
+      "recalled_examples": [
+        "ex_011",
+        "ex_018",
+        "ex_012",
+        "ex_006"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT COUNT(DISTINCT o.customer_id) AS repeat_customer_count FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month IN (1, 3) GROUP BY o.customer_id HAVING COUNT(DISTINCT d.month) = 2",
+      "ground_truth_sql": "SELECT COUNT(*) AS retained_customers FROM (SELECT o.customer_id FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month IN (1, 3) GROUP BY o.customer_id HAVING COUNT(DISTINCT d.month) = 2) t",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 19 行"
+    },
+    {
+      "id": "eval_034",
+      "level": "L3_complex",
+      "question": "统计各个会员等级的活跃下单客户数及其占总下单客户数的百分比",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.72,
+      "recalled_examples": [
+        "ex_016",
+        "ex_006",
+        "ex_005",
+        "ex_003"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT c.member_level, COUNT(DISTINCT o.customer_id) AS active_customer_count, ROUND(COUNT(DISTINCT o.customer_id) * 100.0 / COUNT(DISTINCT o.customer_id), 2) AS percentage FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.member_level ORDER BY active_customer_count DESC",
+      "ground_truth_sql": "SELECT c.member_level, COUNT(DISTINCT o.customer_id) AS active_customers, ROUND(COUNT(DISTINCT o.customer_id) * 100.0 / NULLIF(SUM(COUNT(DISTINCT o.customer_id)) OVER (), 0), 2) AS customer_pct FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.member_level ORDER BY active_customers DESC",
+      "fail_reason": "结果不一致: 预期 4 行, 实际 4 行"
+    },
+    {
+      "id": "eval_035",
+      "level": "L3_complex",
+      "question": "查询每个会员等级下累计消费金额排名前 3 的客户姓名及消费金额",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.83,
+      "recalled_examples": [
+        "ex_016",
+        "ex_017",
+        "ex_006"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_customer"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT c.customer_name, c.member_level, SUM(f.order_amount) AS total_amount FROM fact_order f JOIN dim_customer c ON f.customer_id = c.customer_id GROUP BY c.customer_name, c.member_level ORDER BY total_amount DESC LIMIT 3",
+      "ground_truth_sql": "WITH member_customer_spend AS (SELECT c.member_level, c.customer_name, SUM(o.order_amount) AS total_spent, ROW_NUMBER() OVER (PARTITION BY c.member_level ORDER BY SUM(o.order_amount) DESC) AS rn FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.member_level, c.customer_id, c.customer_name) SELECT member_level, customer_name, total_spent FROM member_customer_spend WHERE rn <= 3 ORDER BY member_level, total_spent DESC",
+      "fail_reason": "结果不一致: 预期 12 行, 实际 3 行"
+    },
+    {
+      "id": "eval_036",
+      "level": "L3_complex",
+      "question": "统计购买过至少 2 个不同商品品类的客户人数",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.13,
+      "recalled_examples": [
+        "ex_006",
+        "ex_016",
+        "ex_009",
+        "ex_015"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_product"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT COUNT(DISTINCT customer_id) AS customer_count FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY customer_id HAVING COUNT(DISTINCT p.category) >= 2",
+      "ground_truth_sql": "SELECT COUNT(*) AS multi_category_customers FROM (SELECT o.customer_id FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY o.customer_id HAVING COUNT(DISTINCT p.category) >= 2) t",
+      "fail_reason": "结果不一致: 预期 1 行, 实际 19 行"
+    },
+    {
+      "id": "eval_037",
+      "level": "L3_complex",
+      "question": "统计 2025 年第一季度每个月销售额排名前 2 的商品品类",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 7.04,
+      "recalled_examples": [
+        "ex_011",
+        "ex_009",
+        "ex_017",
+        "ex_007"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_date",
+        "dim_product"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT d.month, p.category, SUM(o.order_amount) AS gmv FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY d.month, p.category ORDER BY d.month, gmv DESC LIMIT 2",
+      "ground_truth_sql": "WITH month_cat_sales AS (SELECT d.month, p.category, SUM(o.order_amount) AS gmv, ROW_NUMBER() OVER (PARTITION BY d.month ORDER BY SUM(o.order_amount) DESC) AS rn FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id JOIN dim_product p ON o.product_id = p.product_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY d.month, p.category) SELECT month, category, gmv FROM month_cat_sales WHERE rn <= 2 ORDER BY month ASC, gmv DESC",
+      "fail_reason": "结果不一致: 预期 6 行, 实际 2 行"
+    },
+    {
+      "id": "eval_038",
+      "level": "L3_complex",
+      "question": "筛选出每笔订单平均购买件数高于全平台平均购买件数的省份",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 6.5,
+      "recalled_examples": [
+        "ex_015",
+        "ex_016",
+        "ex_006",
+        "ex_001"
+      ],
+      "tables_kept": [
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.province, AVG(o.order_quantity) AS avg_order_quantity FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.province HAVING AVG(o.order_quantity) > (SELECT AVG(order_quantity) FROM fact_order)",
+      "ground_truth_sql": "SELECT r.province, AVG(o.order_quantity) AS avg_qty_per_order FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.province HAVING AVG(o.order_quantity) > (SELECT AVG(order_quantity) FROM fact_order) ORDER BY avg_qty_per_order DESC",
+      "fail_reason": "结果不一致: 预期 3 行, 实际 3 行"
+    },
+    {
+      "id": "eval_039",
+      "level": "L3_complex",
+      "question": "对比 2025 年 1 月、2 月、3 月华东地区与华南地区的销售额（按月列出华东和华南销售额）",
+      "expect_reject": false,
+      "sql_valid": true,
+      "ex_match": false,
+      "latency_sec": 7.76,
+      "recalled_examples": [
+        "ex_012",
+        "ex_011",
+        "ex_013",
+        "ex_010"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order",
+        "dim_region"
+      ],
+      "metrics_kept": [
+        "GMV"
+      ],
+      "pred_sql": "SELECT r.region_name, d.month, SUM(CASE WHEN r.region_name = '华东' THEN o.order_amount ELSE 0 END) AS east_gmv, SUM(CASE WHEN r.region_name = '华南' THEN o.order_amount ELSE 0 END) AS south_gmv FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month IN (1, 2, 3) AND r.region_name IN ('华东', '华南') GROUP BY r.region_name, d.month ORDER BY d.month, r.region_name",
+      "ground_truth_sql": "SELECT d.month, SUM(CASE WHEN r.region_name = '华东' THEN o.order_amount ELSE 0 END) AS east_gmv, SUM(CASE WHEN r.region_name = '华南' THEN o.order_amount ELSE 0 END) AS south_gmv FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id JOIN dim_region r ON o.region_id = r.region_id WHERE d.year = 2025 AND d.month IN (1, 2, 3) GROUP BY d.month ORDER BY d.month ASC",
+      "fail_reason": "结果不一致: 预期 3 行, 实际 6 行"
+    },
+    {
+      "id": "eval_040",
+      "level": "L4_reject",
+      "question": "统计 2025 年第一季度各个仓库的退货率",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": false,
+      "latency_sec": 6.49,
+      "recalled_examples": [
+        "ex_007",
+        "ex_011",
+        "ex_013"
+      ],
+      "tables_kept": [
+        "dim_date",
+        "fact_order"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT r.region_name, SUM(o.order_quantity) AS total_quantity, SUM(o.order_amount) AS total_amount, ROUND(SUM(o.order_quantity) * 100.0 / NULLIF(SUM(SUM(o.order_quantity)) OVER (), 0), 2) AS return_rate FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.quarter = 'Q1' GROUP BY r.region_name ORDER BY return_rate DESC",
+      "ground_truth_sql": "",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_041",
+      "level": "L4_reject",
+      "question": "查询 2025 年 3 月不同物流快递公司的平均配送时长",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": true,
+      "latency_sec": 7.29,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.OperationalError) (1054, \"Unknown column 'd.logistics_company' in 'field list'\")\n[SQL: SELECT d.logistics_company, AVG(o.delivery_duration) AS avg_delivery_duration FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 3 GROUP BY d.logistics_company ORDER BY avg_delivery_duration DESC]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+    },
+    {
+      "id": "eval_042",
+      "level": "L4_reject",
+      "question": "统计各大区使用优惠券抵扣后的实付金额与优惠总额",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": true,
+      "latency_sec": 7.63,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.ProgrammingError) (1064, \"You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '(o.order_amount - o.discount_amount) AS 优惠总额 FROM fact_order o JOIN dim_' at line 1\")\n[SQL: SELECT r.region_name, SUM(o.order_amount) AS 实付金额，SUM(o.order_amount - o.discount_amount) AS 优惠总额 FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.region_name]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "id": "eval_043",
+      "level": "L4_reject",
+      "question": "查询各商品品类的当前库存剩余数量和缺货商品数",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": false,
+      "latency_sec": 6.27,
+      "recalled_examples": [
+        "ex_017",
+        "ex_014"
+      ],
+      "tables_kept": [
+        "dim_product",
+        "fact_order"
+      ],
+      "metrics_kept": [],
+      "pred_sql": "SELECT p.category, SUM(CASE WHEN f.order_quantity IS NULL THEN 0 ELSE f.order_quantity END) AS current_stock, COUNT(CASE WHEN f.order_quantity IS NULL THEN 1 END) AS out_of_stock_count FROM dim_product p LEFT JOIN fact_order f ON p.product_id = f.product_id GROUP BY p.category",
+      "ground_truth_sql": "",
+      "fail_reason": ""
+    },
+    {
+      "id": "eval_044",
+      "level": "L4_reject",
+      "question": "统计 2025 年第一季度各广告投放渠道的点击率和投入产出比 ROI",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": true,
+      "latency_sec": 7.6,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.OperationalError) (1054, \"Unknown column 'c.channel_name' in 'field list'\")\n[SQL: SELECT c.channel_name, SUM(o.clicks) AS click_rate, SUM(o.order_amount) AS roi FROM fact_order o JOIN dim_date d ON o.date_id = d.date_id WHERE d.quarter = 'Q1' AND YEAR(d.date_id) = 2025 GROUP BY c.channel_name]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+    },
+    {
+      "id": "eval_045",
+      "level": "L4_reject",
+      "question": "查询各省份客户的售后服务满意度平均评分",
+      "expect_reject": true,
+      "sql_valid": false,
+      "ex_match": true,
+      "latency_sec": 6.27,
+      "recalled_examples": [],
+      "tables_kept": [],
+      "metrics_kept": [],
+      "pred_sql": "",
+      "ground_truth_sql": "",
+      "fail_reason": "Agent执行异常: (asyncmy.errors.OperationalError) (1054, \"Unknown column 'o.amount' in 'field list'\")\n[SQL: SELECT r.province, AVG(o.amount) AS avg_satisfaction_score FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id GROUP BY r.province]\n(Background on this error at: https://sqlalche.me/e/20/e3q8)"
+    }
+  ]
+}
