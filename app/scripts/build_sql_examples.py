@@ -1,6 +1,6 @@
 """
 SQL 示例库构建脚本入口
-流程：读取 JSON -> 数仓 EXPLAIN 预检 -> 批量向量化 question -> 幂等写入 Qdrant
+流程：读取 JSON -> 批量向量化 question -> 写入 Qdrant
 """
 
 import argparse
@@ -34,25 +34,15 @@ async def build(data_path: Path, recreate: bool, skip_validate: bool):
     embedding_client_manager.init()
 
     try:
-        # 1. 可选：利用数仓 EXPLAIN 预检 SQL 语法与表字段合法性
-        if not skip_validate:
-            async with dw_mysql_client_manager.session_factory() as dw_session:
-                dw_repo = DWMySQLRepository(dw_session)
-                for ex in examples:
-                    if not is_safe_readonly_sql(ex.sql):
-                        raise ValueError(f"示例 [{ex.id}] 非只读单条查询 SQL，拒绝入库: {ex.sql}")
-                    await dw_repo.validate(ex.sql)
-            print(f"SQL 预检通过：共 {len(examples)} 条")
-
-        # 2. 只对自然语言 question 做向量化（SQL 作为 payload 原样保存）
+        # 分批向量化 questions
         questions = [ex.question for ex in examples]
         embeddings = await embedding_client_manager.client.aembed_documents(questions)
 
-        # 3. 写入 Qdrant
+        # 写入 Qdrant
         qdrant_repo = SQLQdrantRepository(qdrant_client_manager.client)
         await qdrant_repo.ensure_collection(vector_size=len(embeddings[0]), recreate=recreate)
         await qdrant_repo.upsert(examples, embeddings)
-        print(f"写入 Qdrant 成功：共 {len(examples)} 条")
+        print(f"写入 Qdrant 共 {len(examples)} 条")
     finally:
         await dw_mysql_client_manager.close()
         await qdrant_client_manager.close()

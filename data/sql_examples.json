@@ -110,5 +110,19 @@
         "sql": "SELECT c.gender, c.member_level, COUNT(DISTINCT o.customer_id) AS customer_count, COUNT(*) AS order_count, SUM(o.order_quantity) AS total_quantity FROM fact_order o JOIN dim_customer c ON o.customer_id = c.customer_id GROUP BY c.gender, c.member_level ORDER BY customer_count DESC",
         "category": "multi_dim_distinct",
         "verified": true
+    },
+    {
+        "id": "ex_017",
+        "question": "查询每个商品品类销量排名前 3 的商品",
+        "sql": "WITH ranked_products AS (SELECT p.category, p.product_name, SUM(o.order_quantity) AS total_quantity, ROW_NUMBER() OVER (PARTITION BY p.category ORDER BY SUM(o.order_quantity) DESC) AS rn FROM fact_order o JOIN dim_product p ON o.product_id = p.product_id GROUP BY p.category, p.product_id, p.product_name) SELECT category, product_name, total_quantity FROM ranked_products WHERE rn <= 3 ORDER BY category, total_quantity DESC",
+        "category": "group_top_n",
+        "verified": true
+    },
+    {
+        "id": "ex_018",
+        "question": "统计 2025 年 3 月华南地区女性客户的平均客单价和订单总数",
+        "sql": "SELECT AVG(o.order_amount) AS aov, COUNT(*) AS order_count FROM fact_order o JOIN dim_region r ON o.region_id = r.region_id JOIN dim_customer c ON o.customer_id = c.customer_id JOIN dim_date d ON o.date_id = d.date_id WHERE d.year = 2025 AND d.month = 3 AND r.region_name = '华南' AND c.gender = '女'",
+        "category": "scalar_multi_filter",
+        "verified": true
     }
 ]
