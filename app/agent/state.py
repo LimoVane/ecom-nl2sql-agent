@@ -79,3 +79,6 @@ class DataAgentState(TypedDict):
     sql: str  # 生成或校正后的SQL
 
     error: str  # 校验SQL时出现的错误信息
+
+    sql_result: list[dict] # 存放 SQL 查询出的字典列表
+    chart_data: list[dict | None] # 存放最终图表结构或 None

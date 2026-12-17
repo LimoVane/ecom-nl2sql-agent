@@ -26,6 +26,7 @@ from app.agent.nodes.recall_value import recall_value
 from app.agent.nodes.recall_sql_examples import recall_sql_examples
 from app.agent.nodes.run_sql import run_sql
 from app.agent.nodes.validate_sql import validate_sql
+from app.agent.nodes.build_chart import build_chart
 from app.agent.state import DataAgentState
 from app.clients.embedding_client_manager import embedding_client_manager
 from app.clients.es_client_manager import es_client_manager
@@ -57,6 +58,7 @@ graph_builder.add_node("generate_sql", generate_sql)
 graph_builder.add_node("validate_sql", validate_sql)
 graph_builder.add_node("correct_sql", correct_sql)
 graph_builder.add_node("run_sql", run_sql)
+graph_builder.add_node("build_chart", build_chart)
 
 # 从用户问题开始，先抽取关键词作为后续检索的基础
 graph_builder.add_edge(START, "extract_keywords")
@@ -92,7 +94,8 @@ graph_builder.add_conditional_edges(
     path_map={"run_sql": "run_sql", "correct_sql": "correct_sql"},
 )
 graph_builder.add_edge("correct_sql", "run_sql")
-graph_builder.add_edge("run_sql", END)
+graph_builder.add_edge("run_sql", "build_chart")
+graph_builder.add_edge("build_chart", END)
 
 # 编译后的 graph 是对外使用的 Agent 执行入口
 graph = graph_builder.compile()
