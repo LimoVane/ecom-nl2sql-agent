@@ -1,8 +1,10 @@
 /**
  * 聊天消息气泡组件
- * 组合展示用户问题、智能体回复、执行流程和结果表格
+ * 组合展示用户问题、智能体回复、执行流程、可视化图表和结果表格
  */
-import { Bot, Copy, UserRound } from "lucide-react";
+import { useState } from "react";
+import { BarChart3, Bot, Copy, Table2, UserRound } from "lucide-react";
+import { ResultChart } from "./ResultChart";
 import { ResultTable } from "./ResultTable";
 import { StepRail } from "./StepRail";
 import { cn, formatTime, toClipboardText } from "../lib/format";
@@ -10,6 +12,8 @@ import type { ChatMessage } from "../types/agent";
 
 export function MessageBubble({ message }: { message: ChatMessage }) {
   const isUser = message.role === "user";
+  const [viewMode, setViewMode] = useState<"chart" | "table">("chart");
+  const showChart = Boolean(message.chart) && viewMode === "chart";
 
   const copy = async () => {
     const text = message.result ? toClipboardText(message.result) : message.content;
@@ -55,7 +59,40 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
           )}
 
           {!isUser && <StepRail steps={message.steps} />}
-          {!isUser && message.result !== undefined && <ResultTable data={message.result} />}
+
+          {!isUser && message.chart && message.result !== undefined && (
+            <div className="mt-3 flex justify-end">
+              <div className="inline-flex border border-ink/15 bg-[#fffdf8] p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("chart")}
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2.5 py-1 transition",
+                    viewMode === "chart" ? "bg-ink text-parchment" : "text-ink/65 hover:text-ink",
+                  )}
+                >
+                  <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+                  图表
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("table")}
+                  className={cn(
+                    "inline-flex items-center gap-1 px-2.5 py-1 transition",
+                    viewMode === "table" ? "bg-ink text-parchment" : "text-ink/65 hover:text-ink",
+                  )}
+                >
+                  <Table2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  表格
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!isUser && showChart && message.chart && <ResultChart chart={message.chart} />}
+          {!isUser && !showChart && message.result !== undefined && (
+            <ResultTable data={message.result} />
+          )}
 
           <div
             className={cn(

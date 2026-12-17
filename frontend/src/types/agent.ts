@@ -15,12 +15,29 @@ export type ResultEvent = {
   data: unknown;
 };
 
+export type ChartCardItem = {
+  label: string;
+  value: string | number | null;
+};
+
+export type ChartData = {
+  chart_type: "kpi" | "bar" | "line" | "pie";
+  title: string;
+  cards?: ChartCardItem[];
+  option?: Record<string, unknown>;
+};
+
+export type ChartEvent = {
+  type: "chart";
+  data: ChartData;
+};
+
 export type ErrorEvent = {
   type: "error";
   message: string;
 };
 
-export type AgentEvent = ProgressEvent | ResultEvent | ErrorEvent;
+export type AgentEvent = ProgressEvent | ResultEvent | ChartEvent | ErrorEvent;
 
 export type StepState = {
   step: string;
@@ -36,5 +53,6 @@ export type ChatMessage = {
   status?: "streaming" | "done" | "error";
   steps?: StepState[];
   result?: unknown;
+  chart?: ChartData;
   error?: string;
 };

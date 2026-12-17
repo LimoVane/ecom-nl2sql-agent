@@ -111,6 +111,13 @@ export default function App() {
             };
           }
 
+          if (event.type === "chart") {
+            return {
+              ...message,
+              chart: event.data,
+            }
+          }
+
           return {
             ...message,
             status: "error",
@@ -136,11 +143,11 @@ export default function App() {
         current.map((message) =>
           message.id === assistantId
             ? {
-                ...message,
-                status: isAbort ? "done" : "error",
-                content: isAbort ? "已停止本次查询。" : "无法连接问数接口。",
-                error: isAbort ? undefined : error instanceof Error ? error.message : String(error),
-              }
+              ...message,
+              status: isAbort ? "done" : "error",
+              content: isAbort ? "已停止本次查询。" : "无法连接问数接口。",
+              error: isAbort ? undefined : error instanceof Error ? error.message : String(error),
+            }
             : message,
         ),
       );
