@@ -1,6 +1,6 @@
-# 🛒 Ecom-ChatBI-Agent：基于混合检索与 Few-shot 增强的电商智能问数助手
+# 🛒 Ecom-NL2SQL-Agent：基于混合检索与 Few-shot 增强的电商智能问数助手
 
-> 本项目基于优秀开源项目 [`didilili/shopkeeper-agent`](https://github.com/didilili/shopkeeper-agent) 进行二次演进与功能增强，重点补齐了 **SQL Few-shot 并行召回**、**自适应多模态图表引擎（Text-to-Chart）** 以及 **45 题分级自动化 NL2SQL 评测体系**。
+> 本项目基于优秀开源项目 [`didilili/shopkeeper-agent`](https://github.com/didilili/shopkeeper-agent) 进行二次演进与功能增强，重点补齐了 **SQL Few-shot 并行召回**、**自适应多模态图表系统** 以及 **45 题分级自动化 NL2SQL 评测体系**。
 
 ---
 
@@ -59,10 +59,10 @@
 ## 📊 自动化评测结果
 
 为量化评估 SQL Few-shot 召回在不同参数规模端侧模型下的真实收益，借助 Gemini 构建了与示例库严格隔离的 45 道评测题（`eval/dataset.json`）：
-* `L1_basic`（10 题）：单表与基础时间聚合
-* `L2_join_value`（14 题）：多表关联与口语枚举值映射（如“黄金会员 → 黄金”）
-* `L3_complex`（15 题）：横向条件对比、窗口占比、月度环比增长、分组 TopN
-* `L4_reject`（6 题）：超纲实体/指标越界防幻觉测试
+- `L1_basic`（10 题）：单表与基础时间聚合
+- `L2_join_value`（14 题）：多表关联与口语枚举值映射（如“黄金会员 → 黄金”）
+- `L3_complex`（15 题）：横向条件对比、窗口占比、月度环比增长、分组 TopN
+- `L4_reject`（6 题）：超纲实体/指标越界防幻觉测试
 
 | 本地模型 | 实验模式 | SQL 可执行率 | 执行准确率 (EX) | L3 复杂查询 EX | 平均端到端耗时 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -70,6 +70,8 @@
 | **Qwen3.5-4B** | **+ Few-shot 召回** | **`37/39 (94.9%)`** | `20/39 (51.3%)` | `6/15 (40.0%)` | **`6.81s` (-12.1%)** |
 | **Qwen3.5-9B** | Baseline（无示例） | `12/39 (30.8%)` | `6/39 (15.4%)` | `1/15 (6.7%)` | `12.76s` |
 | **Qwen3.5-9B** | **+ Few-shot 召回** | `35/39 (89.7%)` | **`24/39 (61.5%)`** | **`9/15 (60.0%)`** | `12.01s` (-5.9%) |
+
+- 如果想要了解更多 Qwen 3.5 系列的本地模型测试，可以前往我的博客文章[电商 NL2SQL 智能体的本地模型测试](https://limovane.top/posts/ecom_nl2sql_agent/)了解更多
 
 ### 🔍 实验结论与归因
 1. **检索增强的收益高于单纯扩大参数量**：`Qwen3.5-4B` 接入 Few-shot 后执行准确率达到 `51.3%`、平均耗时 `6.81s`，明显优于 `Qwen3.5-9B` 无示例裸跑的 `15.4%` 与 `12.76s`，说明在端侧轻量模型上补充结构化示例比单纯增加参数更具性价比。
@@ -90,16 +92,26 @@
 
 ### 1. 克隆仓库与启动基础服务
 ```bash
-git clone git@github.com:LimoVane/ecom-chatbi-agent.git
-cd ecom-chatbi-agent/docker
+git clone https://github.com/LimoVane/ecom-nl2sql-agent.git
+cd ecom-nl2sql-agent/docker
 docker compose up -d
 cd ..
 ```
 
 ### 2. 配置环境与安装依赖
+
+```yaml
+llm:
+  model_name: Qwen_Qwen3.5-9B-Q5_K_M.gguf
+  api_key: ${oc.env:LLM_API_KEY}
+  base_url: http://127.0.0.1:8080/v1
+```
+- 按自己的模型配置修改 `app_config.yaml` 中的内容，或者配置 `.env`
+
 ```bash
 uv sync
 ```
+- 安装本项目所需依赖
 
 ### 3. 构建知识库与 SQL 示例库
 ```bash
@@ -145,3 +157,5 @@ uv run python -m eval.run_eval --mode fewshot
 ## 🙏 致谢
 
 本项目底层问数骨架与教学数仓设计源自开源项目 [`didilili/shopkeeper-agent`](https://github.com/didilili/shopkeeper-agent)，在此向原作者表示感谢。
+
+如果发现本项目有什么问题，欢迎指正。我衷心感谢所有为开源项目做出贡献的开发者。
